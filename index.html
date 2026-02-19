@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>리더십 역량진단</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f8fafc; }
+    input::placeholder { color: #64748b; }
+    button { transition: all 0.15s; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwm2EC_1qHJ4ZxXKDCvwVZRFlRaRgQ6WQDlNfKYzx_hDga-RlEQ60hXRhBw6Izf2s8/exec";
+
+const BLOCKS = [
+  { id:"b1", name:"품성", alias:"A", color:"#6366f1", subs:[
+    { id:"s1", name:"자기관리와 윤리의식", alias:"A-1", questions:[
+      "부여된 역할을 충실히 수행하고 약속을 철저히 지킨다.",
+      "조직의 핵심가치, 윤리적 기준 등을 성실히 따름으로써 신뢰를 받는다.",
+      "모든 일에 정직하며, 본인의 잘못으로 인한 문제 발생시 솔직하게 인정한다."
+    ]}
+  ]},
+  { id:"b2", name:"개인적 능력", alias:"B", color:"#0ea5e9", subs:[
+    { id:"s2", name:"전문성", alias:"B-1", questions:[
+      "본인의 전문지식과 경험을 활용해 구성원들의 문제해결을 돕는다.",
+      "업무상의 이슈나 문제에 대한 해박한 지식 덕분에 사람들의 신뢰를 얻는다.",
+      "본인의 직무를 잘 이해하고 기술적으로 시대에 뒤떨어지지 않는다."
+    ]},
+    { id:"s3", name:"문제해결", alias:"B-2", questions:[
+      "상황이나 이슈를 정확하게 분석하여 높은 수준의 전문적 판단 능력을 발휘한다.",
+      "문제해결하기 위해 다양한 대안들을 탐색하고 의사결정에 활용한다.",
+      "문제를 예견하고 다루는 방법을 잘 알고 있다."
+    ]},
+    { id:"s4", name:"혁신추구", alias:"B-3", questions:[
+      "업무를 추진함에 있어 새로운 접근방식과 아이디어를 장려한다.",
+      "통상적인 일처리 방식에 건설적으로 문제를 제기하여 더 나은 방법을 찾는다.",
+      "기존의 관행, 절차 또는 접근 방식에 도전하는 것을 두려워하지 않는다."
+    ]},
+    { id:"s5", name:"자기개발", alias:"B-4", questions:[
+      "자신의 발전과 개발을 위해 다른 사람들에게 적극적으로 피드백을 구한다.",
+      "타인으로부터 피드백을 받으면 바로 변화와 개발을 위한 노력을 기울인다.",
+      "자기개발을 위해 항상 새로운 지식과 스킬을 탐색하고 개발한다."
+    ]}
+  ]},
+  { id:"b3", name:"성과집중력", alias:"C", color:"#f59e0b", subs:[
+    { id:"s6", name:"성과몰입", alias:"C-1", questions:[
+      "과제나 프로젝트가 완수될 때까지 포기하지 않고 끈질기게 추진한다.",
+      "목표에 자원과 역량을 집중시키고 납기준수를 위해 최선을 다한다.",
+      "팀 목표달성에 전력하게끔 모든 구성원들의 높은 헌신을 유도한다."
+    ]},
+    { id:"s7", name:"도전적 목표설정", alias:"C-2", questions:[
+      "도전적인 목표를 달성할 수 있도록 구성원들의 사기를 진작시킨다.",
+      "자기 자신과 다른 사람들이 도달해야 할 성과 기준을 높게 유지한다.",
+      "팀의 목적을 위한 모든 팀원들의 높은 헌신을 유도한다."
+    ]},
+    { id:"s8", name:"책임감", alias:"C-3", questions:[
+      "업무결과에 대해서 책임을 지며 구성원에게 부정적인 영향이 미치지 않도록 한다.",
+      "구성원들에게 시작한 일은 함께 끝까지 해낼 것이라는 믿음을 갖게 한다.",
+      "말하지 않아도 해야 할 책임감을 가지고 할 일 이상의 일을 해낸다."
+    ]}
+  ]},
+  { id:"b4", name:"대인 Skill", alias:"D", color:"#10b981", subs:[
+    { id:"s9", name:"의사소통", alias:"D-1", questions:[
+      "업무를 진행함에 있어 구성원들과 충분한 의사소통을 한다.",
+      "구성원들에게 일의 목적을 설명하고 구체적인 방향을 제시한다.",
+      "구성원들에게 자신의 일이 어떻게 조직의 사업목표에 기여하는지를 이해시킨다."
+    ]},
+    { id:"s10", name:"동기부여", alias:"D-2", questions:[
+      "구성원들이 원래 할 수 있다고 생각했던 것 이상의 목표에 도달하게끔 성과에 대한 적극적인 칭찬과 격려를 한다.",
+      "구성원들의 헌신과 강한 열정, 성취의욕을 불러일으키고 업무 간에 활력을 높인다.",
+      "구성원들에게 용기를 북돋아서 더 나은 성과를 올릴 수 있도록 한다."
+    ]},
+    { id:"s11", name:"관계형성", alias:"D-3", questions:[
+      "구성원들로부터 신뢰를 받고 있다.",
+      "구성원들이 나에게 불만을 이야기해도 받아들이고 수용하는 편이다.",
+      "성과에 대한 요구와 구성원들과의 관계, 이 두 가지의 대립에 균형을 유지한다."
+    ]},
+    { id:"s12", name:"팀원개발", alias:"D-4", questions:[
+      "구성원들이 발전하고 성공할 수 있도록 돕는다.",
+      "구성원들에게 피드백을 줄 때 업무수행의 긍정적인 부분과 개선해야 될 사항 간에 적절한 균형을 맞춘다.",
+      "구성원들의 커리어 개발에 관심을 갖고 도움을 준다."
+    ]},
+    { id:"s13", name:"팀워크와 협력", alias:"D-5", questions:[
+      "구성원들간의 협력적 관계를 이끌어 내고 발전시켜 나간다.",
+      "다른 부서나 작업 그룹과 업무협조가 잘 이루어지게 만든다.",
+      "다른 사회적, 문화적 배경과 관점을 가진 사람들 하고도 원만하게 업무를 수행한다."
+    ]}
+  ]},
+  { id:"b5", name:"조직변화 선도력", alias:"E", color:"#ec4899", subs:[
+    { id:"s14", name:"전략적 사고", alias:"E-1", questions:[
+      "자신의 역할이 어떻게 조직의 사업전략과 연결되는지를 알고 있다.",
+      "조직의 비전과 목표를 구성원들을 위한 도전적이고 의미있는 목표로 전환시킬 줄 안다.",
+      "일상적인 일 처리로 급급하지 않고, 업무상 의사결정에 대해 장기적이고 폭넓은 관점을 갖는다."
+    ]},
+    { id:"s15", name:"변화주도", alias:"E-2", questions:[
+      "새로운 프로젝트나 변화를 추진할 때 사람들이 그것을 지지하도록 만들어 나간다.",
+      "변화에 대한 노력에 있어서 다른 사람이 이끄는대로 따라 가지 않고 주도하는 편이다.",
+      "변화에 대한 논리와 구체적인 이유를 항상 강조한다."
+    ]},
+    { id:"s16", name:"네트워크", alias:"E-3", questions:[
+      "외부의 고객이나 회사내 타 부문에게 자신의 팀을 대변할 수 있는 능력이 있다.",
+      "고객의 요구에 어떻게 부응하느냐가 조직의 미션과 목표의 핵심이라는 것을 사람들에게 이해시킨다.",
+      "업무에 필요한 내외부 집단과 폭넓은 네트워크를 갖고 있다."
+    ]}
+  ]}
+];
+
+const ALL_SUBS = BLOCKS.flatMap(b => b.subs.map(s => ({...s, blockName:b.name, blockColor:b.color})));
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function buildQuestions() {
+  const list = [];
+  BLOCKS.forEach(b => b.subs.forEach(s => s.questions.forEach(q => list.push({q, subId:s.id, blockId:b.id}))));
+  return shuffle(list);
+}
+
+async function saveToSheet(record, user) {
+  try {
+    const payload = JSON.stringify({
+      date: record.date,
+      company: user.company,
+      team: user.team,
+      name: user.name,
+      blockScores: record.blockScores,
+      subScores: record.subScores
+    });
+    await fetch(SHEET_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: payload
+    });
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+// Radar Chart
+function RadarChart({data, labels, colors, size=400}) {
+  const cx=size/2, cy=size/2, r=size*0.36, n=labels.length;
+  const step=(2*Math.PI)/n, start=-Math.PI/2;
+  const pt=(a,rad)=>({x:cx+rad*Math.cos(a), y:cy+rad*Math.sin(a)});
+  return (
+    <svg width={size} height={size} style={{maxWidth:"100%"}}>
+      {[1,2,3,4,5,6,7].map(l=>{
+        const pts=Array.from({length:n},(_,i)=>{const p=pt(start+i*step,(l/7)*r);return `${p.x},${p.y}`;}).join(" ");
+        return <polygon key={l} points={pts} fill="none" stroke="#e2e8f0" strokeWidth="1"/>;
+      })}
+      {Array.from({length:n},(_,i)=>{const p=pt(start+i*step,r);return <line key={i} x1={cx} y1={cy} x2={p.x} y2={p.y} stroke="#cbd5e1" strokeWidth="1"/>;
+      })}
+      {data.map((ds,di)=>{
+        const pts=ds.map((v,i)=>{const p=pt(start+i*step,(v/7)*r);return `${p.x},${p.y}`;}).join(" ");
+        return <polygon key={di} points={pts} fill={colors[di]+"33"} stroke={colors[di]} strokeWidth="2.5"/>;
+      })}
+      {labels.map((lbl,i)=>{
+        const a=start+i*step, p=pt(a,r+30);
+        const anchor=Math.cos(a)>0.1?"start":Math.cos(a)<-0.1?"end":"middle";
+        return <text key={i} x={p.x} y={p.y} textAnchor={anchor} dominantBaseline="middle" fontSize="11" fontWeight="600" fill="#334155">{lbl}</text>;
+      })}
+      {data.map((ds,di)=>ds.map((v,i)=>{const p=pt(start+i*step,(v/7)*r);return <circle key={`${di}-${i}`} cx={p.x} cy={p.y} r="4" fill={colors[di]}/>;}))}
+    </svg>
+  );
+}
+
+// Login
+function LoginScreen({onLogin}) {
+  const [company,setCompany]=React.useState("");
+  const [team,setTeam]=React.useState("");
+  const [name,setName]=React.useState("");
+  const [loading,setLoading]=React.useState(false);
+  const canStart=company.trim()&&team.trim()&&name.trim();
+
+  const handleLogin=async()=>{
+    if(!canStart)return;
+    setLoading(true);
+    const userData={company:company.trim(),team:team.trim(),name:name.trim(),history:[]};
+    onLogin(userData);
+    setLoading(false);
+  };
+
+  const inp=(val,set,ph)=>(
+    <input value={val} onChange={e=>set(e.target.value)} onKeyDown={e=>e.key==="Enter"&&handleLogin()} placeholder={ph}
+      style={{width:"100%",padding:"14px 16px",borderRadius:"12px",border:"1px solid rgba(255,255,255,0.15)",background:"rgba(255,255,255,0.08)",color:"#f1f5f9",fontSize:"15px",outline:"none",boxSizing:"border-box",marginBottom:"12px"}}/>
+  );
+
+  return (
+    <div style={{minHeight:"100vh",background:"linear-gradient(135deg,#0f172a 0%,#1e293b 100%)",display:"flex",alignItems:"center",justifyContent:"center",padding:"20px"}}>
+      <div style={{background:"rgba(255,255,255,0.05)",backdropFilter:"blur(20px)",border:"1px solid rgba(255,255,255,0.1)",borderRadius:"24px",padding:"48px 40px",maxWidth:"440px",width:"100%",textAlign:"center"}}>
+        <div style={{width:"64px",height:"64px",background:"linear-gradient(135deg,#6366f1,#ec4899)",borderRadius:"16px",margin:"0 auto 20px",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"28px"}}>⚡</div>
+        <h1 style={{color:"#f1f5f9",fontSize:"24px",fontWeight:"700",margin:"0 0 6px"}}>리더십 역량진단</h1>
+        <p style={{color:"#94a3b8",fontSize:"13px",margin:"0 0 28px"}}>Zenger & Folkman 모델 기반 · 48문항</p>
+        {inp(company,setCompany,"회사명")}
+        {inp(team,setTeam,"팀 / 부서명")}
+        {inp(name,setName,"이름")}
+        <button onClick={handleLogin} disabled={!canStart||loading}
+          style={{width:"100%",padding:"14px",borderRadius:"12px",border:"none",background:canStart?"linear-gradient(135deg,#6366f1,#818cf8)":"#334155",color:"#fff",fontSize:"16px",fontWeight:"600",cursor:canStart?"pointer":"default",marginTop:"4px"}}>
+          {loading?"로딩 중...":"진단 시작하기"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Questions
+function QuestionScreen({user, onComplete}) {
+  const questions=React.useMemo(()=>buildQuestions(),[]);
+  const [answers,setAnswers]=React.useState({});
+  const [page,setPage]=React.useState(0);
+  const PER_PAGE=8, totalPages=Math.ceil(questions.length/PER_PAGE);
+  const pageQs=questions.slice(page*PER_PAGE,(page+1)*PER_PAGE);
+  const answeredCount=Object.keys(answers).length;
+  const pageAnswered=pageQs.every((_,i)=>answers[page*PER_PAGE+i]!==undefined);
+
+  const handleSubmit=async()=>{
+    const sub={};
+    ALL_SUBS.forEach(s=>{sub[s.id]={sum:0,cnt:0};});
+    questions.forEach((q,i)=>{
+      if(answers[i]!==undefined){sub[q.subId].sum+=answers[i];sub[q.subId].cnt++;}
+    });
+    const subAvg={};
+    ALL_SUBS.forEach(s=>{subAvg[s.id]=sub[s.id].cnt?sub[s.id].sum/sub[s.id].cnt:0;});
+    const blockScores={};
+    BLOCKS.forEach(b=>{
+      const vals=b.subs.map(s=>subAvg[s.id]);
+      blockScores[b.id]=vals.reduce((a,v)=>a+v,0)/vals.length;
+    });
+    const record={date:new Date().toLocaleDateString("ko-KR"),timestamp:Date.now(),subScores:subAvg,blockScores};
+    await saveToSheet(record,user);
+    onComplete(record);
+  };
+
+  return (
+    <div style={{minHeight:"100vh",background:"#f8fafc"}}>
+      <div style={{background:"#0f172a",padding:"14px 24px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+        <span style={{color:"#f1f5f9",fontWeight:"700",fontSize:"15px"}}>리더십 역량진단</span>
+        <span style={{color:"#94a3b8",fontSize:"13px"}}>{user.company} · {user.team} · {user.name}</span>
+      </div>
+      <div style={{background:"#1e293b",padding:"12px 24px 14px"}}>
+        <div style={{display:"flex",justifyContent:"space-between",marginBottom:"8px"}}>
+          <span style={{color:"#94a3b8",fontSize:"12px"}}>진행률</span>
+          <span style={{color:"#94a3b8",fontSize:"12px"}}>{answeredCount} / 48 완료</span>
+        </div>
+        <div style={{background:"#334155",borderRadius:"8px",height:"6px"}}>
+          <div style={{width:`${(answeredCount/48)*100}%`,height:"100%",background:"linear-gradient(90deg,#6366f1,#ec4899)",borderRadius:"8px",transition:"width 0.3s"}}/>
+        </div>
+      </div>
+      <div style={{maxWidth:"720px",margin:"0 auto",padding:"24px 16px"}}>
+        <div style={{marginBottom:"20px"}}>
+          <span style={{background:"#6366f1",color:"#fff",padding:"4px 12px",borderRadius:"20px",fontSize:"12px",fontWeight:"700"}}>페이지 {page+1} / {totalPages}</span>
+          <p style={{color:"#64748b",fontSize:"13px",marginTop:"8px"}}>각 문항을 읽고 본인에게 해당하는 점수를 선택해 주세요 (1 = 전혀 아님, 7 = 매우 그렇다)</p>
+        </div>
+        {pageQs.map((item,pi)=>{
+          const gi=page*PER_PAGE+pi, val=answers[gi];
+          return (
+            <div key={gi} style={{background:"#fff",borderRadius:"16px",padding:"20px 22px",marginBottom:"12px",boxShadow:"0 1px 4px rgba(0,0,0,0.06)",border:val?"2px solid #6366f133":"2px solid transparent"}}>
+              <div style={{fontSize:"14px",color:"#1e293b",lineHeight:"1.7",marginBottom:"16px",fontWeight:"500"}}>
+                <span style={{color:"#6366f1",fontWeight:"700",marginRight:"8px"}}>{gi+1}.</span>{item.q}
+              </div>
+              <div style={{display:"flex",gap:"6px",alignItems:"center"}}>
+                <span style={{fontSize:"11px",color:"#94a3b8",minWidth:"36px",lineHeight:"1.3"}}>전혀<br/>아님</span>
+                {[1,2,3,4,5,6,7].map(score=>(
+                  <button key={score} onClick={()=>setAnswers(p=>({...p,[gi]:score}))}
+                    style={{flex:1,height:"40px",borderRadius:"10px",border:"none",
+                      background:val===score?"#6366f1":val&&Math.abs(val-score)<=1?"#6366f122":"#f1f5f9",
+                      color:val===score?"#fff":"#475569",fontWeight:"700",fontSize:"14px",cursor:"pointer",
+                      transform:val===score?"scale(1.1)":"scale(1)"}}>
+                    {score}
+                  </button>
+                ))}
+                <span style={{fontSize:"11px",color:"#94a3b8",minWidth:"36px",textAlign:"right",lineHeight:"1.3"}}>매우<br/>그렇다</span>
+              </div>
+            </div>
+          );
+        })}
+        <div style={{display:"flex",gap:"12px",marginTop:"8px"}}>
+          {page>0&&<button onClick={()=>setPage(p=>p-1)} style={{flex:1,padding:"14px",borderRadius:"12px",border:"2px solid #e2e8f0",background:"#fff",color:"#475569",fontSize:"15px",fontWeight:"600",cursor:"pointer"}}>← 이전</button>}
+          {page<totalPages-1?(
+            <button onClick={()=>{if(pageAnswered)setPage(p=>p+1);}} disabled={!pageAnswered}
+              style={{flex:2,padding:"14px",borderRadius:"12px",border:"none",background:pageAnswered?"linear-gradient(135deg,#6366f1,#818cf8)":"#e2e8f0",color:pageAnswered?"#fff":"#94a3b8",fontSize:"15px",fontWeight:"600",cursor:pageAnswered?"pointer":"default"}}>
+              {pageAnswered?"다음 →":`이 페이지 ${pageQs.filter((_,i)=>answers[page*PER_PAGE+i]!==undefined).length}/${pageQs.length} 완료`}
+            </button>
+          ):(
+            <button onClick={handleSubmit} disabled={answeredCount<48}
+              style={{flex:2,padding:"14px",borderRadius:"12px",border:"none",background:answeredCount>=48?"linear-gradient(135deg,#6366f1,#ec4899)":"#e2e8f0",color:answeredCount>=48?"#fff":"#94a3b8",fontSize:"15px",fontWeight:"700",cursor:answeredCount>=48?"pointer":"default"}}>
+              {answeredCount>=48?"결과 확인하기 🎯":`${answeredCount}/48 완료`}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Result
+function ResultScreen({user, record, onRetry}) {
+  const [view,setView]=React.useState("sub");
+  const subLabels=ALL_SUBS.map(s=>s.name);
+  const subValues=ALL_SUBS.map(s=>record.subScores[s.id]||0);
+  const blockLabels=BLOCKS.map(b=>b.name);
+  const blockValues=BLOCKS.map(b=>record.blockScores[b.id]||0);
+  const strongest=[...ALL_SUBS].sort((a,b)=>(record.subScores[b.id]||0)-(record.subScores[a.id]||0)).slice(0,3);
+  const weakest=[...ALL_SUBS].sort((a,b)=>(record.subScores[a.id]||0)-(record.subScores[b.id]||0)).slice(0,3);
+
+  return (
+    <div style={{minHeight:"100vh",background:"#f8fafc"}}>
+      <div style={{background:"#0f172a",padding:"14px 24px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+        <span style={{color:"#f1f5f9",fontWeight:"700",fontSize:"15px"}}>📊 역량진단 결과</span>
+        <div style={{display:"flex",alignItems:"center",gap:"8px"}}>
+          <span style={{color:"#64748b",fontSize:"13px"}}>{user.name} · {record.date}</span>
+          <button onClick={onRetry} style={{padding:"8px 16px",borderRadius:"8px",border:"none",background:"#6366f1",color:"#fff",fontSize:"13px",cursor:"pointer"}}>다시 진단</button>
+        </div>
+      </div>
+      <div style={{maxWidth:"820px",margin:"0 auto",padding:"24px 16px"}}>
+        <div style={{background:"#dcfce7",border:"1px solid #86efac",borderRadius:"12px",padding:"12px 16px",marginBottom:"20px",fontSize:"13px",color:"#166534",fontWeight:"600"}}>
+          ✅ 진단이 완료되었습니다! 결과가 Google Sheets에 자동 저장되었습니다.
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:"10px",marginBottom:"24px"}}>
+          {BLOCKS.map(b=>(
+            <div key={b.id} style={{background:"#fff",borderRadius:"14px",padding:"16px 10px",textAlign:"center",boxShadow:"0 1px 4px rgba(0,0,0,0.06)",borderTop:`4px solid ${b.color}`}}>
+              <div style={{fontSize:"22px",fontWeight:"800",color:b.color}}>{(record.blockScores[b.id]||0).toFixed(1)}</div>
+              <div style={{fontSize:"11px",color:"#64748b",marginTop:"4px",fontWeight:"600",lineHeight:"1.4"}}>{b.name}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{display:"flex",gap:"8px",marginBottom:"20px"}}>
+          {[{k:"sub",l:"하위역량 레이더"},{k:"block",l:"블록역량 상세"},{k:"sw",l:"강점/개발 역량"}].map(t=>(
+            <button key={t.k} onClick={()=>setView(t.k)}
+              style={{padding:"10px 18px",borderRadius:"10px",border:"none",background:view===t.k?"#0f172a":"#fff",color:view===t.k?"#fff":"#64748b",fontWeight:"600",fontSize:"13px",cursor:"pointer",boxShadow:"0 1px 4px rgba(0,0,0,0.06)"}}>
+              {t.l}
+            </button>
+          ))}
+        </div>
+        {view==="sub"&&(
+          <div style={{background:"#fff",borderRadius:"20px",padding:"28px",boxShadow:"0 1px 4px rgba(0,0,0,0.06)",display:"flex",flexDirection:"column",alignItems:"center"}}>
+            <h3 style={{margin:"0 0 16px",color:"#0f172a",fontSize:"16px",fontWeight:"700"}}>16개 하위역량 레이더 차트</h3>
+            <RadarChart data={[subValues]} labels={subLabels} colors={["#6366f1"]} size={440}/>
+          </div>
+        )}
+        {view==="block"&&(
+          <div style={{background:"#fff",borderRadius:"20px",padding:"28px",boxShadow:"0 1px 4px rgba(0,0,0,0.06)",display:"flex",flexDirection:"column",alignItems:"center"}}>
+            <h3 style={{margin:"0 0 16px",color:"#0f172a",fontSize:"16px",fontWeight:"700"}}>5대 블록역량 레이더 차트</h3>
+            <RadarChart data={[blockValues]} labels={blockLabels} colors={["#0ea5e9"]} size={360}/>
+            <div style={{width:"100%",marginTop:"20px"}}>
+              {BLOCKS.map(b=>(
+                <div key={b.id} style={{marginBottom:"16px"}}>
+                  <div style={{fontSize:"13px",fontWeight:"700",color:b.color,marginBottom:"8px",borderBottom:`2px solid ${b.color}33`,paddingBottom:"4px"}}>{b.name}</div>
+                  {b.subs.map(s=>(
+                    <div key={s.id} style={{display:"flex",alignItems:"center",gap:"10px",marginBottom:"6px"}}>
+                      <div style={{minWidth:"110px",fontSize:"12px",color:"#475569"}}>{s.name}</div>
+                      <div style={{flex:1,background:"#f1f5f9",borderRadius:"6px",height:"14px",overflow:"hidden"}}>
+                        <div style={{width:`${((record.subScores[s.id]||0)/7)*100}%`,height:"100%",background:b.color+"99",borderRadius:"6px"}}/>
+                      </div>
+                      <div style={{minWidth:"28px",textAlign:"right",fontSize:"12px",fontWeight:"700",color:b.color}}>{(record.subScores[s.id]||0).toFixed(1)}</div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {view==="sw"&&(
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"16px"}}>
+            <div style={{background:"#fff",borderRadius:"16px",padding:"20px",boxShadow:"0 1px 4px rgba(0,0,0,0.06)"}}>
+              <div style={{fontSize:"14px",fontWeight:"700",color:"#10b981",marginBottom:"14px"}}>💪 강점 역량 Top 3</div>
+              {strongest.map((s,i)=>(
+                <div key={s.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 0",borderBottom:i<2?"1px solid #f1f5f9":"none"}}>
+                  <div>
+                    <div style={{fontSize:"13px",color:"#1e293b",fontWeight:"600"}}>{s.name}</div>
+                    <div style={{fontSize:"11px",color:"#94a3b8"}}>{s.blockName}</div>
+                  </div>
+                  <span style={{fontSize:"16px",fontWeight:"800",color:s.blockColor}}>{(record.subScores[s.id]||0).toFixed(1)}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{background:"#fff",borderRadius:"16px",padding:"20px",boxShadow:"0 1px 4px rgba(0,0,0,0.06)"}}>
+              <div style={{fontSize:"14px",fontWeight:"700",color:"#f59e0b",marginBottom:"14px"}}>🎯 개발 필요 역량 Top 3</div>
+              {weakest.map((s,i)=>(
+                <div key={s.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 0",borderBottom:i<2?"1px solid #f1f5f9":"none"}}>
+                  <div>
+                    <div style={{fontSize:"13px",color:"#1e293b",fontWeight:"600"}}>{s.name}</div>
+                    <div style={{fontSize:"11px",color:"#94a3b8"}}>{s.blockName}</div>
+                  </div>
+                  <span style={{fontSize:"16px",fontWeight:"800",color:s.blockColor}}>{(record.subScores[s.id]||0).toFixed(1)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [screen,setScreen]=React.useState("login");
+  const [user,setUser]=React.useState(null);
+  const [record,setRecord]=React.useState(null);
+  const handleLogin=u=>{setUser(u);setScreen("question");};
+  const handleComplete=r=>{setRecord(r);setScreen("result");};
+  if(screen==="login")return <LoginScreen onLogin={handleLogin}/>;
+  if(screen==="question")return <QuestionScreen user={user} onComplete={handleComplete}/>;
+  if(screen==="result")return <ResultScreen user={user} record={record} onRetry={()=>setScreen("login")}/>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
