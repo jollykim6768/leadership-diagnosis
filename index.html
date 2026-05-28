@@ -130,7 +130,11 @@ function buildQuestions() {
   return shuffle(list);
 }
 
+let isSaving = false; // 중복 저장 방지 플래그
+
 async function saveToSheet(record, user) {
+  if (isSaving) return false;
+  isSaving = true;
   try {
     const payload = JSON.stringify({
       date: record.date,
@@ -148,10 +152,11 @@ async function saveToSheet(record, user) {
     return true;
   } catch(e) {
     return false;
+  } finally {
+    isSaving = false;
   }
 }
 
-// Radar Chart
 function RadarChart({data, labels, colors, size=400}) {
   const cx=size/2, cy=size/2, r=size*0.36, n=labels.length;
   const step=(2*Math.PI)/n, start=-Math.PI/2;
@@ -178,7 +183,6 @@ function RadarChart({data, labels, colors, size=400}) {
   );
 }
 
-// Login
 function LoginScreen({onLogin}) {
   const [company,setCompany]=React.useState("");
   const [team,setTeam]=React.useState("");
@@ -186,12 +190,10 @@ function LoginScreen({onLogin}) {
   const [loading,setLoading]=React.useState(false);
   const canStart=company.trim()&&team.trim()&&name.trim();
 
-  const handleLogin=async()=>{
+  const handleLogin=()=>{
     if(!canStart)return;
     setLoading(true);
-    const userData={company:company.trim(),team:team.trim(),name:name.trim(),history:[]};
-    onLogin(userData);
-    setLoading(false);
+    onLogin({company:company.trim(),team:team.trim(),name:name.trim()});
   };
 
   const inp=(val,set,ph)=>(
@@ -210,24 +212,26 @@ function LoginScreen({onLogin}) {
         {inp(name,setName,"이름")}
         <button onClick={handleLogin} disabled={!canStart||loading}
           style={{width:"100%",padding:"14px",borderRadius:"12px",border:"none",background:canStart?"linear-gradient(135deg,#6366f1,#818cf8)":"#334155",color:"#fff",fontSize:"16px",fontWeight:"600",cursor:canStart?"pointer":"default",marginTop:"4px"}}>
-          {loading?"로딩 중...":"진단 시작하기"}
+          {loading?"잠시만요...":"진단 시작하기"}
         </button>
       </div>
     </div>
   );
 }
 
-// Questions
 function QuestionScreen({user, onComplete}) {
   const questions=React.useMemo(()=>buildQuestions(),[]);
   const [answers,setAnswers]=React.useState({});
   const [page,setPage]=React.useState(0);
+  const [submitting,setSubmitting]=React.useState(false);
   const PER_PAGE=8, totalPages=Math.ceil(questions.length/PER_PAGE);
   const pageQs=questions.slice(page*PER_PAGE,(page+1)*PER_PAGE);
   const answeredCount=Object.keys(answers).length;
   const pageAnswered=pageQs.every((_,i)=>answers[page*PER_PAGE+i]!==undefined);
 
   const handleSubmit=async()=>{
+    if(submitting) return; // 중복 클릭 방지
+    setSubmitting(true);
     const sub={};
     ALL_SUBS.forEach(s=>{sub[s.id]={sum:0,cnt:0};});
     questions.forEach((q,i)=>{
@@ -241,7 +245,7 @@ function QuestionScreen({user, onComplete}) {
       blockScores[b.id]=vals.reduce((a,v)=>a+v,0)/vals.length;
     });
     const record={date:new Date().toLocaleDateString("ko-KR"),timestamp:Date.now(),subScores:subAvg,blockScores};
-    await saveToSheet(record,user);
+    await saveToSheet(record, user);
     onComplete(record);
   };
 
@@ -296,9 +300,9 @@ function QuestionScreen({user, onComplete}) {
               {pageAnswered?"다음 →":`이 페이지 ${pageQs.filter((_,i)=>answers[page*PER_PAGE+i]!==undefined).length}/${pageQs.length} 완료`}
             </button>
           ):(
-            <button onClick={handleSubmit} disabled={answeredCount<48}
-              style={{flex:2,padding:"14px",borderRadius:"12px",border:"none",background:answeredCount>=48?"linear-gradient(135deg,#6366f1,#ec4899)":"#e2e8f0",color:answeredCount>=48?"#fff":"#94a3b8",fontSize:"15px",fontWeight:"700",cursor:answeredCount>=48?"pointer":"default"}}>
-              {answeredCount>=48?"결과 확인하기 🎯":`${answeredCount}/48 완료`}
+            <button onClick={handleSubmit} disabled={answeredCount<48||submitting}
+              style={{flex:2,padding:"14px",borderRadius:"12px",border:"none",background:answeredCount>=48&&!submitting?"linear-gradient(135deg,#6366f1,#ec4899)":"#e2e8f0",color:answeredCount>=48&&!submitting?"#fff":"#94a3b8",fontSize:"15px",fontWeight:"700",cursor:answeredCount>=48&&!submitting?"pointer":"default"}}>
+              {submitting?"저장 중...":answeredCount>=48?"결과 확인하기 🎯":`${answeredCount}/48 완료`}
             </button>
           )}
         </div>
@@ -307,7 +311,6 @@ function QuestionScreen({user, onComplete}) {
   );
 }
 
-// Result
 function ResultScreen({user, record, onRetry}) {
   const [view,setView]=React.useState("sub");
   const subLabels=ALL_SUBS.map(s=>s.name);
